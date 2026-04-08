@@ -102,19 +102,23 @@ export class AnnotationRenderer {
       case 'rect':
         shape = g.rect(item.width, item.height)
           .move(item.x, item.y)
+          .css('cursor', 'move')
         break
 
       case 'circle':
         shape = g.ellipse(item.width, item.height)
           .move(item.x, item.y)
+          .css('cursor', 'move')
         break
 
       case 'arrow':
         shape = g.line(item.x1, item.y1, item.x2, item.y2)
+          .css('cursor', 'move')
         break
 
       case 'path':
         shape = g.path(item.d)
+          .css('cursor', 'move')
         break
 
       default:
