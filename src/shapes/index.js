@@ -1,3 +1,7 @@
+/**
+ * 框选图形创建工厂
+ */
+
 import { createRect } from './rect'
 import { createCircle } from './circle'
 import { createArrow } from './arrow'

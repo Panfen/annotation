@@ -2,7 +2,7 @@
  * 矩形
  */
 
-import { commonStroke } from "../utils/index"
+import { commonStroke } from "../utils"
 
 export function createRect(draw, start) {
     const rect = draw.rect(0, 0)

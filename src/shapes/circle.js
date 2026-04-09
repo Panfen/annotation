@@ -2,7 +2,7 @@
  * 圆形
  */
 
-import { commonStroke } from "../utils/index"
+import { commonStroke } from "../utils"
 
 export function createCircle(draw, start) {
     const circle = draw.ellipse(0, 0)

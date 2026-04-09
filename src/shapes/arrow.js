@@ -2,7 +2,7 @@
  * 箭头
  */
 
-import { commonStroke, isClickTooSmall } from '../utils/index'
+import { commonStroke, isClickTooSmall } from '../utils'
 
 export function createArrow(draw, start) {
     const arrow = draw.line(start.x, start.y, start.x, start.y)
@@ -22,11 +22,11 @@ export function createArrow(draw, start) {
 
     // 扩展获取数据方法
     arrow.getData = (data) => {
-        const { x, y, x2, y2 } = arrow.attr()
+        const { x1, y1, x2, y2 } = arrow.attr()
         return {
             ...data,
-            x,
-            y,
+            x1,
+            y1,
             x2,
             y2
         }

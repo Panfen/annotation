@@ -2,11 +2,11 @@
  * 自由路径
  */
 
-import { commonStroke } from "../utils/index"
+import { commonStroke } from "../utils"
 
 export function createPath(draw, start) {
-    const path = draw.path(`M ${start.x} ${start.y}}`)
-        .fill('transparent')
+    const path = draw.path(`M ${start.x} ${start.y}`)
+        .fill('none')
         .stroke(commonStroke)
 
     const points = [start]
