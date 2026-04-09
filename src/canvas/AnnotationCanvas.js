@@ -1,4 +1,5 @@
-import { getSvgPoint, getDistance } from '../utils/svgPoint'
+import { getSvgPoint, isClickTooSmall } from '../utils/index.js'
+import { createShape } from '../shapes/index.js'
 
 export class AnnotationCanvas {
   constructor(draw, store, mode) {
@@ -11,90 +12,31 @@ export class AnnotationCanvas {
     this.points = []
     this.temp = null
 
-    draw.on('mousedown', this.down.bind(this))
-    draw.on('mousemove', this.move.bind(this))
-    draw.on('mouseup', this.up.bind(this))
+    draw.on('mousedown', this._onMouseDown.bind(this))
+    draw.on('mousemove', this._onMouseMove.bind(this))
+    draw.on('mouseup', this._onMouseUp.bind(this))
   }
 
-  down(e) {
+  // 鼠标按下，创建图形
+  _onMouseDown(e) {
     if (e.target.closest('g[data-id]')) return
-
     this.isDrawing = true
     this.start = getSvgPoint(e, this.draw)
-
-    switch(this.mode) {
-      case 'rect': 
-        this.temp = this.draw.rect(0, 0)
-        break;
-      case 'circle':
-        this.temp = this.draw.ellipse(0, 0)
-        break;
-      case 'arrow':
-        this.temp = this.draw.line(
-          this.start.x,
-          this.start.y,
-          this.start.x,
-          this.start.y
-        ).stroke({ width: 2, color: 'red' })
-        break;
-      case 'path':
-        this.points = [this.start]
-        this.temp = this.draw.path(`M ${this.start.x} ${this.start.y}`)
-          .fill('none')
-          .stroke({ width: 2, color: 'red' })
-    }
-    if (['rect', 'circle'].includes(this.mode)) {
-      this.temp.move(this.start.x, this.start.y)
-      .fill('none')
-      .stroke({ width: 2, color: 'red' })
-    }
+    this.temp = createShape(this.draw, this.start, this.mode)
   }
 
-  move(e) {
+  // 鼠标移动，更新图形
+  _onMouseMove(e) {
     if (!this.isDrawing) return
-
     const p = getSvgPoint(e, this.draw)
-    if (this.mode === 'rect') {
-      const x = Math.min(this.start.x, p.x)
-      const y = Math.min(this.start.y, p.y)
-      const w = Math.abs(p.x - this.start.x)
-      const h = Math.abs(p.y - this.start.y)
-
-      this.temp.move(x, y).size(w, h)
-    }
-    if (this.mode === 'circle') {
-      const x = Math.min(this.start.x, p.x)
-      const y = Math.min(this.start.y, p.y)
-      const w = Math.abs(p.x - this.start.x)
-      const h = Math.abs(p.y - this.start.y)
-
-      this.temp
-        .move(x, y)
-        .size(w, h)
-    }
-    if (this.mode === 'arrow') {
-      this.temp.plot(this.start.x, this.start.y, p.x, p.y)
-      // 绘制箭头
-      if (getDistance(this.start.x, this.start.y, p.x, p.y) > 10) {
-          this.temp.marker('end', 6, 6, add => {
-            add.path('M 0 0 L 6 3 L 0 6 z').fill('red')
-          })
-        }
-    }
-    if (this.mode === 'path') {
-      this.points.push(p)
-      const d = this.points.map((p, i) =>
-        i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`
-      ).join(' ')
-      this.temp.plot(d)
-    }
+    this.temp.update(this.start, p)
   }
 
-  up(e) {
+  // 鼠标抬起，保存数据 
+  _onMouseUp(e) {
     if (!this.isDrawing) return
-
     const p = getSvgPoint(e, this.draw)
-    if (getDistance(this.start.x, this.start.y, p.x, p.y) < 10) {
+    if (isClickTooSmall(this.start, p)) {
       this.temp.remove()
       this.temp = null
       this.isDrawing = false
@@ -102,43 +44,7 @@ export class AnnotationCanvas {
     }
 
     const id = crypto.randomUUID()
-    let data = { id, type: this.mode }
-
-    if (this.mode === 'rect') {
-      data = {
-        ...data,
-        x: this.temp.x(),
-        y: this.temp.y(),
-        width: this.temp.width(),
-        height: this.temp.height()
-      }
-    }
-    if (this.mode === 'circle') {
-      data = {
-        ...data,
-        type: 'circle',
-        x: this.temp.x(),
-        y: this.temp.y(),
-        width: this.temp.width(),
-        height: this.temp.height()
-      }
-    }
-    if (this.mode === 'arrow') {
-      const { x1, y1, x2, y2 } = this.temp.attr()
-      data = {
-        ...data,
-        x1,
-        y1,
-        x2,
-        y2
-      }
-    }
-    if (this.mode === 'path') {
-      data = {
-        ...data,
-        d: this.temp.attr('d')
-      }
-    }
+    const data = this.temp.getData({ id, type: this.mode })
 
     this.store.add(data)
     this.temp.remove()
